@@ -44,7 +44,7 @@ install_software() {
     fi
 
     run_root pacman -Syu --needed \
-        amd-ucode git fish base base-devel adw-gtk-theme glib2 btrfs-assistant chromium \
+        amd-ucode git fish base base-devel adw-gtk-theme glib2 btrfs-assistant waterfox-bin \
         fastfetch ghostty ghostty-terminfo gamemode onlyoffice-bin code nano \
         nano-syntax-highlighting pacman-contrib papirus-icon-theme steam \
         ttf-firacode-nerd noto-fonts noto-fonts-cjk noto-fonts-emoji noto-fonts-extra \ xorg-xrdb power-profiles-daemon snap-pac \
@@ -52,16 +52,16 @@ install_software() {
         pipewire-libcamera rtkit niri xwayland-satellite xdg-desktop-portal-wlr \
         xdg-desktop-portal-gtk ufw less oo7 seahorse inotify-tools umu-launcher \
         file-roller unzip 7zip unrar ddcutil vulkan-tools mesa-utils paru eza \
-        limine-snapper-sync limine-mkinitcpio-hook
+        limine-snapper-sync limine-mkinitcpio-hook clamav clamui lynis net-tools
 
     if [[ "$IS_NVIDIA" -eq 1 ]]; then
-        run_root pacman -Syu --needed nvidia-open libva-nvidia-driver
+        run_root pacman -Syu --needed nvidia-open
     fi
 }
 
 install_other() {
     paru -S --needed bottles mangojuice-bin wechat pwvucontrol \
-        code-marketplace code-features bibata-cursor-theme-bin
+        code-marketplace code-features bibata-cursor-theme-bin webhid chkrootkit
 
     local orphan_packages
     orphan_packages="$(pacman -Qtdq 2>/dev/null || true)"
@@ -243,7 +243,6 @@ ufw_set() {
     run_root ufw allow https
     run_root ufw allow 7890
     run_root ufw --force enable
-    run_root systemctl enable ufw
 }
 
 greetd_set() {
