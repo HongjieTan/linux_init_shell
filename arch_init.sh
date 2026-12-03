@@ -49,7 +49,7 @@ install_software() {
         nano-syntax-highlighting pacman-contrib papirus-icon-theme steam \
         ttf-firacode-nerd noto-fonts noto-fonts-cjk noto-fonts-emoji noto-fonts-extra \ xorg-xrdb power-profiles-daemon snap-pac \
         bluez wireless-regdb openrgb i2c-tools noctalia noctalia-greeter \
-        pipewire-libcamera rtkit niri xwayland-satellite xdg-desktop-portal-wlr \
+        pipewire-libcamera rtkit niri xwayland-satellite xdg-desktop-portal-hyprland \
         xdg-desktop-portal-gtk ufw less oo7 seahorse inotify-tools umu-launcher \
         file-roller unzip 7zip unrar ddcutil vulkan-tools mesa-utils paru eza \
         limine-snapper-sync limine-mkinitcpio-hook clamav clamui lynis net-tools
