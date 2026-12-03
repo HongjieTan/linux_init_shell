@@ -1,4 +1,4 @@
-# arch minim install Niri+Noctalia setup script
+# archinstall minimal install Niri+Noctalia setup script
 
 ![screenshot](./assets/screenshot.png)
 
