@@ -47,7 +47,7 @@ install_software() {
         amd-ucode git fish base base-devel adw-gtk-theme glib2 btrfs-assistant waterfox-bin \
         fastfetch ghostty ghostty-terminfo gamemode onlyoffice-bin code nano \
         nano-syntax-highlighting pacman-contrib papirus-icon-theme steam \
-        ttf-firacode-nerd noto-fonts noto-fonts-cjk noto-fonts-emoji noto-fonts-extra \ xorg-xrdb power-profiles-daemon snap-pac \
+        ttf-firacode-nerd noto-fonts noto-fonts-cjk noto-fonts-emoji noto-fonts-extra \ xorg-xrdb power-profiles-daemon snap-pac luciole\
         bluez wireless-regdb openrgb i2c-tools noctalia noctalia-greeter \
         pipewire-libcamera rtkit niri xwayland-satellite xdg-desktop-portal-hyprland \
         xdg-desktop-portal-gtk ufw less oo7 seahorse inotify-tools umu-launcher \
@@ -68,8 +68,6 @@ install_other() {
     if [[ -n "$orphan_packages" ]]; then
         run_root pacman -Rns --noconfirm $orphan_packages
     fi
-
-    curl -fsSL https://raw.githubusercontent.com/lgse/strata/main/install.sh | bash
 }
 
 fix_fstab() {
@@ -242,6 +240,8 @@ ufw_set() {
     run_root ufw allow http
     run_root ufw allow https
     run_root ufw allow 7890
+    run_root ufw allow 53317/tcp
+    run_root ufw allow 53317/udp
     run_root ufw --force enable
 }
 

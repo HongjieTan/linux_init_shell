@@ -23,6 +23,12 @@ input {
     focus-follows-mouse max-scroll-amount="70%"
 }
 
+output "HDMI-A-2" {
+    mode "3840x2160@60.000"
+    scale 2
+    variable-refresh-rate
+}
+
 layout {
     gaps 4
     background-color "transparent"
@@ -131,7 +137,7 @@ window-rule {
     exclude title=r#"^战网$"#
     match title=r#"画中画"#
     opacity 1.0
-    variable-refresh-rate true
+    //variable-refresh-rate true
     background-effect {
         blur false
     }
@@ -147,7 +153,7 @@ window-rule {
 }
 debug {
     //honor-xdg-activation-with-invalid-serial
-    wait-for-frame-completion-before-queueing
+    //wait-for-frame-completion-before-queueing
     //disable-direct-scanout
 }
 
@@ -193,8 +199,11 @@ binds {
     Mod+V { toggle-window-floating; }
     Mod+W { switch-preset-column-width; }
     Mod+X repeat=false { close-window; }
-    Mod+B hotkey-overlay-title="Open a browser" { spawn-sh "chromium"; }
-    Mod+E hotkey-overlay-title="Open a File Manager" { spawn-sh "strata"; }
+    Mod+B hotkey-overlay-title="Open a browser" { spawn-sh "waterfox"; }
+    Mod+E hotkey-overlay-title="Open a File Manager" { spawn-sh "luciole"; }
     Mod+R hotkey-overlay-title="Open a Terminal" { spawn-sh "ghostty +new-tab"; }
     Mod+Tab repeat=false { toggle-overview; }
 }
+
+
+include "noctalia.kdl"
