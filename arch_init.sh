@@ -27,36 +27,24 @@ fi
 
 install_software() {
     if [[ "${LANG:-}" == *zh_CN* ]]; then
-        run_root zypper in --non-interactive kmscon-pango
-        run_root zypper install --non-interactive --no-recommends fcitx5-rime
+        run_root zypper --non-interactive in kmscon-pango
+        run_root zypper --non-interactive in --no-recommends fcitx5-rime
     fi
     run_root rpm --import https://packages.microsoft.com/keys/microsoft.asc &&
     echo -e "[code]\nname=Visual Studio Code\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\nenabled=1\nautorefresh=1\ntype=rpm-md\ngpgcheck=1\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc" | run_root tee /etc/zypp/repos.d/vscode.repo > /dev/null
     run_root zypper addrepo https://download.opensuse.org/repositories/X11:common:Factory/openSUSE_Tumbleweed/X11:common:Factory.repo
     run_root zypper addrepo --refresh --name 'Noctalia Project' https://download.opensuse.org/repositories/home:neifua:Noctalia/openSUSE_Tumbleweed/home:neifua:Noctalia.repo
 
-    run_root zypper in --non-interactive git fish ghostty fastfetch steam gamemode mangohud papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole
-    run_root zypper install --non-interactive --no-recommends bluez niri noctalia xdg-desktop-portal-hyprland
+    run_root zypper --non-interactive in git fish ghostty fastfetch steam gamemode mangohud papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis distribution-logos-openSUSE-icons
+    run_root zypper --non-interactive in --no-recommends bluez niri noctalia xdg-desktop-portal-hyprland
     run_root flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
     run_root flatpak remote-modify flathub --url=https://mirrors.cernet.edu.cn/flathub
     run_root flatpak install flathub com.usebottles.bottles
-    run_root flatpak install flathub net.waterfox.waterfox
+    run_root flatpak override --user --filesystem=~/Games com.usebottles.bottles
     run_root zypper remove ibus vim-data-common
 
     if [[ "$IS_NVIDIA" -eq 1 ]]; then
-        run_root zypper in --non-interactive openSUSE-repos-Tumbleweed-NVIDIA
-        run_root zypper in --non-interactive nvidia-open-driver-G07-signed-kmp-default nvidia-video-G07 nvidia-compute-utils-G07 nvidia-settings
-    fi
-}
-
-install_other() {
-    paru -S --needed bottles mangojuice-bin wechat pwvucontrol \
-        code-marketplace code-features bibata-cursor-theme-bin webhid chkrootkit
-
-    local orphan_packages
-    orphan_packages="$(pacman -Qtdq 2>/dev/null || true)"
-    if [[ -n "$orphan_packages" ]]; then
-        run_root pacman -Rns --noconfirm $orphan_packages
+        run_root zypper --non-interactive in nvidia-open-driver-G07-signed-kmp-default nvidia-video-G07 nvidia-compute-utils-G07
     fi
 }
 
@@ -80,87 +68,6 @@ fix_fstab() {
         }
     ' /etc/fstab
     run_root mount -a
-}
-
-limine_config_set() {
-    local limine_conf="/etc/default/limine"
-    local limine_boot_conf="/boot/limine.conf"
-    local root_source partuuid
-
-    root_source="$(findmnt -n -o SOURCE /)"
-    if [[ "$root_source" == *"["* ]]; then
-        root_source="${root_source%%\[*}"
-    fi
-
-    partuuid="$(blkid -s PARTUUID -o value "$root_source" 2>/dev/null || true)"
-    if [[ -z "$partuuid" ]]; then
-        echo "Error: Can't get root partition PARTUUID." >&2
-        return 1
-    fi
-
-    echo "PARTUUID: $partuuid"
-
-    if ! run_root test -f "$limine_conf"; then
-        run_root mkdir -p "$(dirname "$limine_conf")"
-        printf '%s\n' \
-            'ESP_PATH="/boot"' \
-            "KERNEL_CMDLINE[default]+=\"nowatchdog splash quiet rw rootflags=subvol=/@ root=PARTUUID=${partuuid}\"" \
-            'BOOT_ORDER="*, *fallback, Snapshots"' \
-            'ENABLE_UKI=yes' \
-            'CUSTOM_UKI_NAME="arch"' \
-            'MKINITCPIO_UKI_OPTIONS="--splash /usr/share/systemd/bootctl/splash-arch.bmp"' |
-            run_root tee "$limine_conf" >/dev/null
-        return 0
-    fi
-
-    run_root cp -a "$limine_conf" "${limine_conf}.bak.$(date +%Y%m%d%H%M%S)"
-
-    if ! run_root grep -qE '^KERNEL_CMDLINE\[default\]\+=' "$limine_conf"; then
-        printf '%s\n' "KERNEL_CMDLINE[default]+=\"nowatchdog splash quiet rw rootflags=subvol=/@ root=PARTUUID=${partuuid}\"" |
-            run_root tee -a "$limine_conf" >/dev/null
-    elif run_root grep -qE '^KERNEL_CMDLINE\[default\]\+=.*root=PARTUUID=' "$limine_conf"; then
-        run_root sed -i -E \
-            "/^KERNEL_CMDLINE\\[default\\]\\+=/ s|(root=PARTUUID=)[^\"[:space:]]*|\\1${partuuid}|" \
-            "$limine_conf"
-    else
-        run_root sed -i -E \
-            "/^KERNEL_CMDLINE\\[default\\]\\+=/ s|(\"?)$| root=PARTUUID=${partuuid}\\1|" \
-            "$limine_conf"
-    fi
-
-    if ! run_root test -f "$limine_boot_conf"; then
-        printf '%s\n' \
-            '### Theme' \
-            'term_palette: 1e1e2e;f38ba8;a6e3a1;f9e2af;89b4fa;f5c2e7;94e2d5;cdd6f4' \
-            'term_palette_bright: 585b70;f38ba8;a6e3a1;f9e2af;89b4fa;f5c2e7;94e2d5;cdd6f4' \
-            'term_background: 1e1e2e' \
-            'term_foreground: cdd6f4' \
-            'term_background_bright: 585b70' \
-            'term_foreground_bright: cdd6f4' \
-            'interface_branding_color: b4befe' \
-            'interface_help_color: b4befe' \
-            'interface_help_color_bright: b4befe' |
-            run_root tee "$limine_boot_conf" >/dev/null
-        return 0
-    fi
-}
-
-swap_set() {
-    run_root mkdir -p /swap
-    run_root bash -c '
-        cd /swap
-        touch swapfile
-        chattr +C swapfile
-        truncate -s 0 swapfile
-        fallocate -l 12G swapfile
-        chmod 0600 swapfile
-        mkswap swapfile
-        swapon /swap/swapfile
-    '
-    if ! grep -qE '^/swap/swapfile[[:space:]]' /etc/fstab; then
-        printf '/swap/swapfile none swap sw 0 0\n' |
-            run_root tee -a /etc/fstab >/dev/null
-    fi
 }
 
 user_set() {
@@ -191,9 +98,6 @@ EOF
 }
 
 sys_set() {
-    run_root mv -f /usr/share/libalpm/hooks/zz-snap-pac-post.hook \
-        /usr/share/libalpm/hooks/zz-snap-pac-post.hook.disabled
-
     run_root mkdir -p /root/.config
     run_root ln -sfn "$HOME/.config/gtk-3.0" /root/.config/gtk-3.0
     run_root ln -sfn "$HOME/.config/gtk-4.0" /root/.config/gtk-4.0
@@ -203,36 +107,31 @@ sys_set() {
         run_root cp -rf "$SCRIPT_DIR/root/." /
     fi
 
-    run_root systemctl disable --now systemd-oomd
-    run_root systemctl mask systemd-oomd
-    run_root systemctl disable --now systemd-networkd
-    run_root systemctl mask systemd-networkd
-    run_root systemctl disable --now systemd-userdbd
-    run_root systemctl mask systemd-userdbd
-    run_root systemctl disable --now systemd-homed
-    run_root systemctl mask systemd-homed
-
     if [[ "${LANG:-}" == *zh_CN* ]]; then
         run_root ln -sf /usr/lib/systemd/system/kmsconvt@.service \
             /etc/systemd/system/autovt@.service
         run_root mkdir -p /etc/kmscon
-        printf 'mouse\nmulti-monitor=largest\nfont-engine=pango\nfont-name=FiraCode Nerd Font Mono, Noto Sans Mono CJK SC\nfont-size=20\n' |
+        printf 'mouse\nmulti-monitor=largest\nfont-engine=pango\nfont-name=Fira Code, Noto Sans Mono CJK SC, Symbols Nerd Font Mono\nfont-size=20\n' |
             run_root tee /etc/kmscon/kmscon.conf >/dev/null
     fi
 
     run_root chsh -s "$(command -v fish)" "$USER"
+    run_root systemctl enable --now freshclam.timer
+    run_root systemctl enable --now clamd
+    run_root setcap cap_net_bind_service,cap_net_admin=+ep /usr/bin/mihomo
+    run_root setsebool -P antivirus_can_scan_system on
+    run_root plymouth-set-default-theme -R bgrt
 }
 
-ufw_set() {
-    run_root ufw default reject incoming
-    run_root ufw default allow outgoing
-    run_root ufw limit ssh
-    run_root ufw allow http
-    run_root ufw allow https
-    run_root ufw allow 7890
-    run_root ufw allow 53317/tcp
-    run_root ufw allow 53317/udp
-    run_root ufw --force enable
+firewall_set() {
+    run_root firewall-cmd --permanent --zone=home --set-target=REJECT
+    run_root firewall-cmd --permanent --zone=home --add-rich-rule='rule service name="ssh" accept limit value="3/m"'
+    run_root firewall-cmd --permanent --zone=home --add-service=http
+    run_root firewall-cmd --permanent --zone=home --add-service=https
+    run_root firewall-cmd --permanent --zone=home --add-port=53317/tcp
+    run_root firewall-cmd --permanent --zone=home --add-port=53317/udp
+    run_root systemctl enable --now firewalld
+    run_root firewall-cmd --reload
 }
 
 greetd_set() {
@@ -252,24 +151,13 @@ read -p "Do you want to do basic setup?(y/N) " ans
         y|Y)
             echo ">>> Start basic setup."
             install_software
-            limine_config_set
             fix_fstab
-            swap_set
             user_set
             sys_set
-            ufw_set
+            firewall_set
             greetd_set
             ;;
         *) echo ">>> skipped basic setup." ;;
-    esac
-
-read -p "Do you want to install third-party software (like AUR)?(y/N) " ans
-    case "$ans" in
-        y|Y)
-            echo ">>> Start installing third-party software."
-            install_other
-            ;;
-        *) echo ">>> skipped installing third-party software." ;;
     esac
 
 echo
