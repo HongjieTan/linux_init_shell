@@ -28,22 +28,33 @@ fi
 install_software() {
     if [[ "${LANG:-}" == *zh_CN* ]]; then
         run_root zypper --non-interactive in kmscon-pango
-        run_root zypper --non-interactive in --no-recommends fcitx5-rime
+        run_root zypper --non-interactive in --no-recommends fcitx5-rime os-update rebootmgr
     fi
+    run_root sed -i -E \
+    's/^[[:space:]]*enabled[[:space:]]*=.*/enabled=0/; s/^[[:space:]]*autorefresh[[:space:]]*=.*/autorefresh=0/' \
+    /etc/zypp/services.d/openSUSE.service
+    run_root zypper mr -da
+    run_root zypper ar -p 98 -cfg 'https://mirrors.cernet.edu.cn/opensuse/tumbleweed/repo/oss/' mirror-oss
+    run_root zypper ar -p 98 -cfg 'https://mirrors.cernet.edu.cn/opensuse/tumbleweed/repo/non-oss/' mirror-non-oss
+    run_root zypper ar -p 98 -cfg 'https://mirrors.cernet.edu.cn/opensuse/update/tumbleweed/' mirror-factory-update
+
+    run_root zypper ar -cfp 90 'https://mirrors.ustc.edu.cn/packman/suse/openSUSE_Tumbleweed' packman-essentials
     run_root rpm --import https://packages.microsoft.com/keys/microsoft.asc &&
     echo -e "[code]\nname=Visual Studio Code\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\nenabled=1\nautorefresh=1\ntype=rpm-md\ngpgcheck=1\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc" | run_root tee /etc/zypp/repos.d/vscode.repo > /dev/null
     run_root zypper addrepo https://download.opensuse.org/repositories/X11:common:Factory/openSUSE_Tumbleweed/X11:common:Factory.repo
     run_root zypper addrepo --refresh --name 'Noctalia Project' https://download.opensuse.org/repositories/home:neifua:Noctalia/openSUSE_Tumbleweed/home:neifua:Noctalia.repo
 
-    run_root zypper --non-interactive in git fish ghostty fastfetch steam gamemode mangohud papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis distribution-logos-openSUSE-icons
+    run_root zypper --non-interactive in git fish ghostty fastfetch steam gamemode mangohud papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis playerctl distribution-logos-openSUSE-icons cockpit-ws-selinux
     run_root zypper --non-interactive in --no-recommends bluez niri noctalia xdg-desktop-portal-hyprland
     run_root flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
     run_root flatpak remote-modify flathub --url=https://mirrors.cernet.edu.cn/flathub
     run_root flatpak install flathub com.usebottles.bottles
     run_root flatpak override --user --filesystem=~/Games com.usebottles.bottles
     run_root zypper remove ibus vim-data-common
+    run_root zypper dist-upgrade --from packman-essentials --allow-vendor-change
 
     if [[ "$IS_NVIDIA" -eq 1 ]]; then
+        run_root zypper in openSUSE-repos-NVIDIA
         run_root zypper --non-interactive in nvidia-open-driver-G07-signed-kmp-default nvidia-video-G07 nvidia-compute-utils-G07
     fi
 }
@@ -103,10 +114,6 @@ sys_set() {
     run_root ln -sfn "$HOME/.config/gtk-4.0" /root/.config/gtk-4.0
     run_root ln -sfn "$HOME/.nanorc" /root/.nanorc
 
-    if [[ -d "$SCRIPT_DIR/root" ]]; then
-        run_root cp -rf "$SCRIPT_DIR/root/." /
-    fi
-
     if [[ "${LANG:-}" == *zh_CN* ]]; then
         run_root ln -sf /usr/lib/systemd/system/kmsconvt@.service \
             /etc/systemd/system/autovt@.service
@@ -117,9 +124,11 @@ sys_set() {
 
     run_root chsh -s "$(command -v fish)" "$USER"
     run_root systemctl enable --now freshclam.timer
+    run_root systemctl enable --now cockpit.socket
     run_root systemctl enable --now clamd
     run_root setcap cap_net_bind_service,cap_net_admin=+ep /usr/bin/mihomo
     run_root setsebool -P antivirus_can_scan_system on
+    run_root systemctl enable --now os-update.timer
     run_root plymouth-set-default-theme -R bgrt
 }
 
