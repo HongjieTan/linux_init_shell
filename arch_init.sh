@@ -26,36 +26,26 @@ if lsmod | grep -qE '^(nvidia|nouveau)'; then
 fi
 
 install_software() {
-    run_root pacman-key --recv-keys F3B607488DB35A47 --keyserver keyserver.ubuntu.com
-    run_root pacman-key --lsign-key F3B607488DB35A47
-    run_root pacman -U --noconfirm \
-        'https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos-keyring-20240331-1-any.pkg.tar.zst' \
-        'https://mirror.cachyos.org/repo/x86_64/cachyos/cachyos-mirrorlist-27-1-any.pkg.tar.zst'
-
-    if ! grep -q '^\[cachyos\]' /etc/pacman.conf; then
-        printf '# cachyos repos\n[cachyos]\nInclude = /etc/pacman.d/cachyos-mirrorlist\n' |
-            run_root tee -a /etc/pacman.conf >/dev/null
-    fi
-
     if [[ "${LANG:-}" == *zh_CN* ]]; then
-        printf 'Server = https://mirror.nju.edu.cn/cachyos/repo/$arch/$repo\nServer = https://mirrors.ustc.edu.cn/cachyos/repo/$arch/$repo\nServer = https://cdn77.cachyos.org/repo/$arch/$repo\n' |
-            run_root tee /etc/pacman.d/cachyos-mirrorlist >/dev/null
-        run_root pacman -Syu --needed fcitx5-rime kmscon kmscon-terminfo
+        run_root zypper in --non-interactive kmscon-pango
+        run_root zypper install --non-interactive --no-recommends fcitx5-rime
     fi
+    run_root rpm --import https://packages.microsoft.com/keys/microsoft.asc &&
+    echo -e "[code]\nname=Visual Studio Code\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\nenabled=1\nautorefresh=1\ntype=rpm-md\ngpgcheck=1\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc" | run_root tee /etc/zypp/repos.d/vscode.repo > /dev/null
+    run_root zypper addrepo https://download.opensuse.org/repositories/X11:common:Factory/openSUSE_Tumbleweed/X11:common:Factory.repo
+    run_root zypper addrepo --refresh --name 'Noctalia Project' https://download.opensuse.org/repositories/home:neifua:Noctalia/openSUSE_Tumbleweed/home:neifua:Noctalia.repo
 
-    run_root pacman -Syu --needed \
-        amd-ucode git fish base base-devel adw-gtk-theme glib2 btrfs-assistant waterfox-bin \
-        fastfetch ghostty ghostty-terminfo gamemode onlyoffice-bin code nano \
-        nano-syntax-highlighting pacman-contrib papirus-icon-theme steam \
-        ttf-firacode-nerd noto-fonts noto-fonts-cjk noto-fonts-emoji noto-fonts-extra \ xorg-xrdb power-profiles-daemon snap-pac luciole\
-        bluez wireless-regdb openrgb i2c-tools noctalia noctalia-greeter \
-        pipewire-libcamera rtkit niri xwayland-satellite xdg-desktop-portal-hyprland \
-        xdg-desktop-portal-gtk ufw less oo7 seahorse inotify-tools umu-launcher \
-        file-roller unzip 7zip unrar ddcutil vulkan-tools mesa-utils paru eza \
-        limine-snapper-sync limine-mkinitcpio-hook clamav clamui lynis net-tools
+    run_root zypper in --non-interactive git fish ghostty fastfetch steam gamemode mangohud papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole
+    run_root zypper install --non-interactive --no-recommends bluez niri noctalia xdg-desktop-portal-hyprland
+    run_root flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    run_root flatpak remote-modify flathub --url=https://mirrors.cernet.edu.cn/flathub
+    run_root flatpak install flathub com.usebottles.bottles
+    run_root flatpak install flathub net.waterfox.waterfox
+    run_root zypper remove ibus vim-data-common
 
     if [[ "$IS_NVIDIA" -eq 1 ]]; then
-        run_root pacman -Syu --needed nvidia-open
+        run_root zypper in --non-interactive openSUSE-repos-Tumbleweed-NVIDIA
+        run_root zypper in --non-interactive nvidia-open-driver-G07-signed-kmp-default nvidia-video-G07 nvidia-compute-utils-G07 nvidia-settings
     fi
 }
 
