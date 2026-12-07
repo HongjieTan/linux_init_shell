@@ -128,7 +128,7 @@ window-rule {
 }
 window-rule {
     match app-id=r#"^xdg-desktop-portal"#
-    match app-id=r#"^io\.github\.lgse.Strata\.FileChooser"#
+    match app-id=r#"FileChooser"#
     match title=r#"画中画"#
     open-floating true
 }
@@ -199,7 +199,7 @@ binds {
     Mod+V { toggle-window-floating; }
     Mod+W { switch-preset-column-width; }
     Mod+X repeat=false { close-window; }
-    Mod+B hotkey-overlay-title="Open a browser" { spawn-sh "waterfox"; }
+    Mod+B hotkey-overlay-title="Open a browser" { spawn-sh "firefox"; }
     Mod+E hotkey-overlay-title="Open a File Manager" { spawn-sh "luciole"; }
     Mod+R hotkey-overlay-title="Open a Terminal" { spawn-sh "ghostty +new-tab"; }
     Mod+Tab repeat=false { toggle-overview; }
