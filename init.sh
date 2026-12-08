@@ -45,7 +45,7 @@ install_software() {
     run_root zypper addrepo --refresh --name 'Noctalia Project' https://download.opensuse.org/repositories/home:neifua:Noctalia/openSUSE_Tumbleweed/home:neifua:Noctalia.repo
     run_root zypper addrepo https://download.opensuse.org/repositories/git:contrib-fedora:-profile:factory/openSUSE_Factory/git:contrib-fedora:-profile:factory.repo
 
-    run_root zypper --non-interactive in git fish ghostty fastfetch steam gamemode mangohud adw-gtk3-theme papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis playerctl distribution-logos-openSUSE-icons cockpit-ws-selinux cockpit-snapshots
+    run_root zypper --non-interactive in git fish ghostty wl-clipboard fastfetch steam gamemode mangohud adw-gtk3-theme papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis playerctl distribution-logos-openSUSE-icons cockpit-ws-selinux cockpit-snapshots
     run_root zypper --non-interactive in --no-recommends bluez niri noctalia xdg-desktop-portal-hyprland
     run_root flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
     run_root flatpak remote-modify flathub --url=https://mirrors.cernet.edu.cn/flathub
@@ -58,7 +58,7 @@ install_software() {
 
     if [[ "$IS_NVIDIA" -eq 1 ]]; then
         run_root zypper in openSUSE-repos-NVIDIA
-        run_root zypper --non-interactive in nvidia-open-driver-G07-signed-kmp-default nvidia-video-G07 nvidia-compute-utils-G07
+        run_root zypper --non-interactive in nvidia-open-driver-G07-signed-kmp-meta
     fi
 }
 
@@ -92,6 +92,8 @@ user_set() {
         cp -rf "$SCRIPT_DIR/home_add_zh/." "$HOME/"
     fi
 
+    systemctl --user enable --now oo7-daemon
+    
     gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3'
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
 
@@ -158,7 +160,6 @@ greetd_set() {
     run_root ln -sf /usr/lib/systemd/system/greetd.service \
         /etc/systemd/system/multi-user.target.wants/greetd.service
     run_root systemctl daemon-reload
-    systemctl --user enable --now oo7-daemon
     run_root systemctl enable greetd
 }
 
