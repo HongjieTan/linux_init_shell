@@ -29,6 +29,8 @@ install_software() {
     if [[ "${LANG:-}" == *zh_CN* ]]; then
         run_root zypper --non-interactive in kmscon-pango
         run_root zypper --non-interactive in --no-recommends fcitx5-rime os-update rebootmgr
+        run_root flatpak install flathub com.tencent.WeChat
+
     fi
     run_root sed -i -E \
     's/^[[:space:]]*enabled[[:space:]]*=.*/enabled=0/; s/^[[:space:]]*autorefresh[[:space:]]*=.*/autorefresh=0/' \
@@ -45,11 +47,12 @@ install_software() {
     run_root zypper addrepo --refresh --name 'Noctalia Project' https://download.opensuse.org/repositories/home:neifua:Noctalia/openSUSE_Tumbleweed/home:neifua:Noctalia.repo
     run_root zypper addrepo https://download.opensuse.org/repositories/git:contrib-fedora:-profile:factory/openSUSE_Factory/git:contrib-fedora:-profile:factory.repo
 
-    run_root zypper --non-interactive in git fish ghostty wl-clipboard fastfetch steam gamemode mangohud adw-gtk3-theme papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis playerctl distribution-logos-openSUSE-icons cockpit-ws-selinux cockpit-snapshots
+    run_root zypper --non-interactive in firefox git fish ghostty wl-clipboard fastfetch steam gamemode mangohud adw-gtk3-theme papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis playerctl distribution-logos-openSUSE-icons cockpit-ws-selinux cockpit-snapshots
     run_root zypper --non-interactive in --no-recommends bluez niri noctalia xdg-desktop-portal-hyprland
     run_root flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
     run_root flatpak remote-modify flathub --url=https://mirrors.cernet.edu.cn/flathub
     run_root flatpak install flathub com.usebottles.bottles
+    run_root flatpak install flathub io.github.linx_systems.ClamUI
     run_root flatpak install org.gtk.Gtk3theme.adw-gtk3 
     run_root flatpak install org.gtk.Gtk3theme.adw-gtk3-dark
     run_root flatpak override --user --filesystem=~/Games com.usebottles.bottles
@@ -90,10 +93,11 @@ user_set() {
     fi
     if [[ "${LANG:-}" == *zh_CN* && -d "$SCRIPT_DIR/home_add_zh" ]]; then
         cp -rf "$SCRIPT_DIR/home_add_zh/." "$HOME/"
+        flatpak override --user --env=QT_IM_MODULES="wayland;fcitx" --env=QT_IM_MODULE=text-input-unstable-v3 --env=QT_QPA_PLATFORM=wayland --filesystem=~/.local/share/fcitx5:ro --filesystem=xdg-config/fcitx5:ro com.tencent.WeChat
     fi
 
     systemctl --user enable --now oo7-daemon
-    
+
     gsettings set org.gnome.desktop.interface gtk-theme 'adw-gtk3'
     gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
 
@@ -141,7 +145,7 @@ sys_set() {
 
 firewall_set() {
     run_root firewall-cmd --permanent --zone=home --set-target=REJECT
-    sudo firewall-cmd --permanent --zone=home --add-rich-rule='rule family="ipv4" source address="192.168.0.0/16" accept'
+    run_root firewall-cmd --permanent --zone=home --add-rich-rule='rule family="ipv4" source address="192.168.0.0/16" accept'
     run_root firewall-cmd --permanent --zone=home --add-rich-rule='rule service name="ssh" accept limit value="3/m"'
     run_root firewall-cmd --permanent --zone=home --add-service=http
     run_root firewall-cmd --permanent --zone=home --add-service=https
