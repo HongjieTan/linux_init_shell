@@ -44,8 +44,8 @@ install_software() {
     sudo zypper addrepo --refresh --name 'Noctalia Project' https://download.opensuse.org/repositories/home:neifua:Noctalia/openSUSE_Tumbleweed/home:neifua:Noctalia.repo
     sudo zypper addrepo https://download.opensuse.org/repositories/git:contrib-fedora:-profile:factory/openSUSE_Factory/git:contrib-fedora:-profile:factory.repo
 
-    sudo zypper --non-interactive in firefox git fish ghostty wl-clipboard fastfetch steam gamemode mangohud adw-gtk3-theme papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis playerctl distribution-logos-openSUSE-icons cockpit-ws-selinux cockpit-snapshots
-    sudo zypper --non-interactive in --no-recommends bluez niri noctalia xdg-desktop-portal-hyprland
+    sudo zypper --non-interactive in firefox git fish ghostty wl-clipboard fastfetch steam gamemode mangohud adw-gtk3-theme papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts google-noto-sans-sc-mono-fonts google-noto-serif-sc-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xdg-desktop-portal-gnome xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis playerctl distribution-logos-openSUSE-icons cockpit-ws-selinux cockpit-snapshots
+    sudo zypper --non-interactive in --no-recommends bluez niri noctalia
     sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
     sudo flatpak remote-modify flathub --url=https://mirrors.cernet.edu.cn/flathub
     sudo flatpak install flathub com.usebottles.bottles
@@ -53,7 +53,7 @@ install_software() {
     sudo flatpak install org.gtk.Gtk3theme.adw-gtk3 
     sudo flatpak install org.gtk.Gtk3theme.adw-gtk3-dark
     sudo flatpak override --user --filesystem=~/Games com.usebottles.bottles
-    sudo zypper remove ibus vim-data-common
+    sudo zypper rm --clean-deps ibus vim-data-common ibus-dict-emoji ibus-gtk-32bit  ibus-sunpinyin
     sudo zypper dist-upgrade --from packman-essentials --allow-vendor-change
 
     if [[ "$IS_NVIDIA" -eq 1 ]]; then
@@ -90,7 +90,7 @@ user_set() {
     fi
     if [[ "${LANG:-}" == *zh_CN* && -d "$SCRIPT_DIR/home_add_zh" ]]; then
         cp -rf "$SCRIPT_DIR/home_add_zh/." "$HOME/"
-        flatpak override --user --env=QT_IM_MODULES="wayland;fcitx" --env=QT_IM_MODULE=text-input-unstable-v3 --env=QT_QPA_PLATFORM=wayland --filesystem=~/.local/share/fcitx5:ro --filesystem=xdg-config/fcitx5:ro com.tencent.WeChat
+        flatpak override --user  --env=QT_IM_MODULE=text-input-unstable-v3 --filesystem=~/.local/share/fcitx5:ro com.tencent.WeChat
     fi
 
     systemctl --user enable --now oo7-daemon
@@ -130,13 +130,14 @@ sys_set() {
             sudo tee /etc/kmscon/kmscon.conf >/dev/null
     fi
 
+    sudo find /etc/pam.d -maxdepth 1 -type f -exec sed -E '/auto_start[[:space:]]+only_if=/ {/(^|[,=])greetd([,]|[[:space:]]*$)/! s/(only_if=[^[:space:]]*)([[:space:]]*)$/\1,greetd\2/}' {} +
+
     sudo chsh -s "$(command -v fish)" "$USER"
     sudo systemctl enable --now freshclam.timer
     sudo systemctl enable --now cockpit.socket
     sudo systemctl enable --now clamd
     sudo setcap cap_net_bind_service,cap_net_admin=+ep /usr/bin/mihomo
     sudo setsebool -P antivirus_can_scan_system on
-    sudo systemctl enable --now os-update.timer
     sudo plymouth-set-default-theme -R bgrt
 }
 
