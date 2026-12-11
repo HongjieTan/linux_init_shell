@@ -130,7 +130,14 @@ sys_set() {
             sudo tee /etc/kmscon/kmscon.conf >/dev/null
     fi
 
-    sudo find /etc/pam.d -maxdepth 1 -type f -exec sed -E '/auto_start[[:space:]]+only_if=/ {/(^|[,=])greetd([,]|[[:space:]]*$)/! s/(only_if=[^[:space:]]*)([[:space:]]*)$/\1,greetd\2/}' {} +
+
+    if ! sudo grep -qE "^[[:space:]]*auth[[:space:]]+optional[[:space:]]+pam_gnome_keyring\.so" /usr/lib/pam.d/greetd; then
+        sudo sed -i "/^[[:space:]]*auth[[:space:]]\+requisite[[:space:]]\+pam_nologin\.so/a auth       optional       pam_gnome_keyring.so" /usr/lib/pam.d/greetd
+    fi
+    if ! sudo grep -qE "^[[:space:]]*session[[:space:]]+optional[[:space:]]+pam_gnome_keyring\.so.*auto_start" /usr/lib/pam.d/greetd; then
+        printf "%s\n" "session    optional       pam_gnome_keyring.so auto_start" | sudo tee -a /etc/kmscon/kmscon.conf >/dev/null
+    fi
+
 
     sudo chsh -s "$(command -v fish)" "$USER"
     sudo systemctl enable --now freshclam.timer
