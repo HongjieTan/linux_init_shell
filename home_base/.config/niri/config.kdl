@@ -23,12 +23,6 @@ input {
     focus-follows-mouse max-scroll-amount="70%"
 }
 
-output "HDMI-A-2" {
-    mode "3840x2160@60.000"
-    scale 2
-    variable-refresh-rate
-}
-
 layout {
     gaps 4
     background-color "transparent"
@@ -62,7 +56,6 @@ cursor {
     xcursor-size 24
 }
 environment {
-    DISPLAY ":0"
     XDG_CURRENT_DESKTOP "niri"
     XDG_SESSION_TYPE "wayland"
 }

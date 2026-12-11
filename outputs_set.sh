@@ -155,37 +155,5 @@ if [[ -f "$KMSCON_CONF" ]]; then
     fi
 fi
 
-# ---------- limine.conf ----------
-  if [[ -z "$MAX_SCALE_RES" ]]; then
-    echo "Warning: No valid resolution can be written to limine.conf, skipped" >&2
-  else
-    case "$MAX_SCALE" in
-      2|1.5|1.50) term_font_scale="3x3" ;;
-      1)          term_font_scale="2x2" ;;
-      *)          term_font_scale="" ;;
-    esac
-    if [[ -n "$term_font_scale" ]]; then
-      
-      sudo sed -i '/^term_font_size:/d; /^interface_resolution:/d; /^term_font_scale:/d' "$LIMINE_CONF"
-      sudo awk -v r="$MAX_SCALE_RES" -v f="$term_font_scale" '
-        /^### Theme/ && !done {
-          print
-          print "term_font_size: 9x16"
-          print "interface_resolution: " r
-          print "term_font_scale: " f
-          print ""
-          done = 1
-          next
-        }
-        { print }
-        END {
-          if (!done) {
-            print "Warning: ### Theme line not found, limine configuration not inserted." > "/dev/stderr"
-          }
-        }
-      ' "$LIMINE_CONF" | sudo tee "$LIMINE_CONF.tmp" > /dev/null && sudo mv "$LIMINE_CONF.tmp" "$LIMINE_CONF"
-      echo "updated $LIMINE_CONF"
-    fi
-  fi
 echo
 echo "All done."

@@ -53,7 +53,7 @@ install_software() {
     sudo flatpak install org.gtk.Gtk3theme.adw-gtk3 
     sudo flatpak install org.gtk.Gtk3theme.adw-gtk3-dark
     sudo flatpak override --user --filesystem=~/Games com.usebottles.bottles
-    sudo zypper rm --clean-deps ibus vim-data-common ibus-dict-emoji ibus-gtk-32bit  ibus-sunpinyin
+    sudo zypper rm --clean-deps ibus vim-data-common ibus-dict-emoji ibus-gtk-32bit  ibus-sunpinyin libibus-1_0-5
     sudo zypper dist-upgrade --from packman-essentials --allow-vendor-change
 
     if [[ "$IS_NVIDIA" -eq 1 ]]; then
@@ -143,12 +143,13 @@ sys_set() {
 
 firewall_set() {
     sudo firewall-cmd --permanent --zone=home --set-target=REJECT
-    sudo firewall-cmd --permanent --zone=home --add-rich-rule='rule family="ipv4" source address="192.168.0.0/16" accept'
     sudo firewall-cmd --permanent --zone=home --add-rich-rule='rule service name="ssh" accept limit value="3/m"'
     sudo firewall-cmd --permanent --zone=home --add-service=http
     sudo firewall-cmd --permanent --zone=home --add-service=https
     sudo firewall-cmd --permanent --zone=home --add-port=53317/tcp
     sudo firewall-cmd --permanent --zone=home --add-port=53317/udp
+    sudo firewall-cmd --permanent --zone=home --add-port=27031-27036/udp
+    sudo firewall-cmd --zone=trusted --add-interface=mihomo --permanent
     sudo systemctl enable --now firewalld
     sudo firewall-cmd --reload
     sudo firewall-cmd --set-default-zone=home
