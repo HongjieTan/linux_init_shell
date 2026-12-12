@@ -144,7 +144,7 @@ sys_set() {
         sudo sed -i "/^[[:space:]]*auth[[:space:]]\+requisite[[:space:]]\+pam_nologin\.so/a auth       optional       pam_gnome_keyring.so" /usr/lib/pam.d/greetd
     fi
     if ! sudo grep -qE "^[[:space:]]*session[[:space:]]+optional[[:space:]]+pam_gnome_keyring\.so.*auto_start" /usr/lib/pam.d/greetd; then
-        printf "%s\n" "session    optional       pam_gnome_keyring.so auto_start" | sudo tee -a /etc/kmscon/kmscon.conf >/dev/null
+        printf "%s\n" "session    optional       pam_gnome_keyring.so auto_start" | sudo tee -a /usr/lib/pam.d/greetd >/dev/null
     fi
 
 
