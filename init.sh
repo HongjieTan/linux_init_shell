@@ -22,13 +22,28 @@ if lsmod | grep -qE '^(nvidia|nouveau)'; then
     IS_NVIDIA=1
 fi
 
-install_software() {
-    sudo sed -i -E 's/^[[:space:]]*enabled[[:space:]]*=.*/enabled=0/; s/^[[:space:]]*autorefresh[[:space:]]*=.*/autorefresh=0/' /etc/zypp/services.d/openSUSE.service || true
-    sudo zypper mr -da
-    sudo zypper ar -p 98 -cfg 'https://mirrors.cernet.edu.cn/opensuse/tumbleweed/repo/oss/' mirror-oss
-    sudo zypper ar -p 98 -cfg 'https://mirrors.cernet.edu.cn/opensuse/tumbleweed/repo/non-oss/' mirror-non-oss
-    sudo zypper ar -p 98 -cfg 'https://mirrors.cernet.edu.cn/opensuse/update/tumbleweed/' mirror-factory-update
+retry_backoff() {
+    local max=$1
+    shift
+    local n=0 delay=2
 
+    until "$@"; do
+        n=$((n + 1))
+        if [ "$n" -ge "$max" ]; then
+            return 1
+        fi
+        sleep "$delay"
+        delay=$((delay * 2))
+    done
+}
+
+install_software() {
+    sudo zypper remove openSUSE-repos-* || true
+    sudo for file in /etc/zypp/repos.d/*.rpmsave; do mv $file `echo $file | sed -s "s/\.rpmsave//"`; done
+    sudo zypper mr -da
+    sudo zypper ar -p 99 -cfg 'https://mirrors.cernet.edu.cn/opensuse/tumbleweed/repo/oss/' mirror-oss
+    sudo zypper ar -p 99 -cfg 'https://mirrors.cernet.edu.cn/opensuse/tumbleweed/repo/non-oss/' mirror-non-oss
+    sudo zypper ar -p 99 -cfg 'https://mirrors.cernet.edu.cn/opensuse/update/tumbleweed/' mirror-factory-update
     sudo zypper ar -cfp 90 'https://mirrors.ustc.edu.cn/packman/suse/openSUSE_Tumbleweed' packman-essentials
     sudo rpm --import https://packages.microsoft.com/keys/microsoft.asc &&
     echo -e "[code]\nname=Visual Studio Code\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\nenabled=1\nautorefresh=1\ntype=rpm-md\ngpgcheck=1\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc" | sudo tee /etc/zypp/repos.d/vscode.repo > /dev/null
@@ -36,26 +51,23 @@ install_software() {
     sudo zypper addrepo https://download.opensuse.org/repositories/home:neifua:Noctalia/openSUSE_Tumbleweed/home:neifua:Noctalia.repo
     sudo zypper addrepo https://download.opensuse.org/repositories/git:contrib-fedora:-profile:factory/openSUSE_Factory/git:contrib-fedora:-profile:factory.repo
 
-    sudo zypper --gpg-auto-import-keys --non-interactive in firefox git fish ghostty wl-clipboard fastfetch steam gamemode mangohud adw-gtk3-theme papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts google-noto-sans-sc-mono-fonts google-noto-serif-sc-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon glib2 glib2-devel libboost_filesystem1_92_0 qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xdg-desktop-portal-gnome xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis playerctl distribution-logos-openSUSE-icons cockpit-ws-selinux cockpit-snapshots
-    sudo zypper --gpg-auto-import-keys --non-interactive in --no-recommends bluez niri noctalia
+    retry_backoff 5 sudo zypper --gpg-auto-import-keys --non-interactive in firefox git fish ghostty wl-clipboard fastfetch steam gamemode mangohud adw-gtk3-theme papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts google-noto-sans-sc-mono-fonts google-noto-serif-sc-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon glib2 glib2-devel libboost_filesystem1_92_0 qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xdg-desktop-portal-gnome xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis playerctl distribution-logos-openSUSE-icons cockpit-ws-selinux cockpit-snapshots cockpit-ws cockpit-bootloader cockpit-firewalld cockpit-networkmanager cockpit-repos  cockpit-selinux cockpit-storaged cockpit-system
+    sudo zypper --non-interactive in --no-recommends bluez niri noctalia
     sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
     sudo flatpak remote-modify flathub --url=https://mirrors.cernet.edu.cn/flathub
-    sudo flatpak install flathub com.usebottles.bottles
-    sudo flatpak install flathub io.github.linx_systems.ClamUI
-    sudo flatpak install org.gtk.Gtk3theme.adw-gtk3 
-    sudo flatpak install org.gtk.Gtk3theme.adw-gtk3-dark
-    sudo flatpak override --user --filesystem=~/Games com.usebottles.bottles
+    sudo flatpak install -y flathub com.usebottles.bottles io.github.linx_systems.ClamUI org.gtk.Gtk3theme.adw-gtk3 org.gtk.Gtk3theme.adw-gtk3-dark
+    flatpak override --user --filesystem=~/Games com.usebottles.bottles
     sudo zypper rm --clean-deps ibus vim-data-common ibus-dict-emoji ibus-gtk-32bit  ibus-sunpinyin libibus-1_0-5
     sudo zypper dist-upgrade --from packman-essentials --allow-vendor-change
 
     if [[ "${LANG:-}" == *zh_CN* ]]; then
         sudo zypper --non-interactive in kmscon-pango
         sudo zypper --non-interactive in --no-recommends fcitx5-rime rebootmgr
-        sudo flatpak install flathub com.tencent.WeChat
+        sudo flatpak -y install flathub com.tencent.WeChat
     fi
 
     if [[ "$IS_NVIDIA" -eq 1 ]]; then
-        sudo zypper --non-interactive --gpg-auto-import-keys in openSUSE-repos-NVIDIA
+        sudo zypper addrepo https://download.nvidia.com/opensuse/tumbleweed NVIDIA
         sudo zypper --non-interactive --gpg-auto-import-keys --auto-agree-with-licenses in nvidia-open-driver-G07-signed-kmp-meta
     fi
 }
@@ -171,7 +183,7 @@ read -p "Do you want to do basic setup?(y/N) " ans
     case "$ans" in
         y|Y)
             echo ">>> Start basic setup."
-            #install_software
+            install_software
             fix_fstab
             user_set
             sys_set
