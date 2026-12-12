@@ -121,8 +121,7 @@ sys_set() {
     sudo ln -sfn "$HOME/.nanorc" /root/.nanorc
 
     if [[ "${LANG:-}" == *zh_CN* ]]; then
-        sudo ln -sf /usr/lib/systemd/system/kmsconvt@.service \
-            /etc/systemd/system/autovt@.service
+        sudo ln -sf /usr/lib/systemd/system/kmsconvt@.service /etc/systemd/system/autovt@.service
         sudo mkdir -p /etc/kmscon
         printf 'mouse\nmulti-monitor=largest\nfont-engine=pango\nfont-name=Fira Code, Noto Sans Mono CJK SC, Symbols Nerd Font Mono\nfont-size=20\n' |
             sudo tee /etc/kmscon/kmscon.conf >/dev/null
@@ -161,12 +160,9 @@ firewall_set() {
 }
 
 greetd_set() {
-    sudo sed -i \
-        's|^[[:space:]]*command[[:space:]]*=.*$|command = "env XCURSOR_THEME=Bibata-Modern-Classic XCURSOR_SIZE=24 /usr/bin/noctalia-greeter-session"|' \
-        /etc/greetd/config.toml
+    sudo sed -i 's|^[[:space:]]*command[[:space:]]*=.*$|command = "env XCURSOR_THEME=Bibata-Modern-Classic XCURSOR_SIZE=24 /usr/bin/noctalia-greeter-session"|' /etc/greetd/config.toml
     sudo mkdir -p /etc/systemd/system/multi-user.target.wants
-    sudo ln -sf /usr/lib/systemd/system/greetd.service \
-        /etc/systemd/system/multi-user.target.wants/greetd.service
+    sudo ln -sf /usr/lib/systemd/system/greetd.service /etc/systemd/system/multi-user.target.wants/greetd.service
     sudo systemctl daemon-reload
     sudo systemctl enable greetd
 }
