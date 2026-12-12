@@ -23,7 +23,7 @@ if lsmod | grep -qE '^(nvidia|nouveau)'; then
 fi
 
 install_software() {
-    sudo sed -i -E 's/^[[:space:]]*enabled[[:space:]]*=.*/enabled=0/; s/^[[:space:]]*autorefresh[[:space:]]*=.*/autorefresh=0/' /etc/zypp/services.d/openSUSE.service
+    sudo sed -i -E 's/^[[:space:]]*enabled[[:space:]]*=.*/enabled=0/; s/^[[:space:]]*autorefresh[[:space:]]*=.*/autorefresh=0/' /etc/zypp/services.d/openSUSE.service || true
     sudo zypper mr -da
     sudo zypper ar -p 98 -cfg 'https://mirrors.cernet.edu.cn/opensuse/tumbleweed/repo/oss/' mirror-oss
     sudo zypper ar -p 98 -cfg 'https://mirrors.cernet.edu.cn/opensuse/tumbleweed/repo/non-oss/' mirror-non-oss
