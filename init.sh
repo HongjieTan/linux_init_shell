@@ -23,12 +23,6 @@ if lsmod | grep -qE '^(nvidia|nouveau)'; then
 fi
 
 install_software() {
-    if [[ "${LANG:-}" == *zh_CN* ]]; then
-        sudo zypper --non-interactive in kmscon-pango
-        sudo zypper --non-interactive in --no-recommends fcitx5-rime os-update rebootmgr
-        sudo flatpak install flathub com.tencent.WeChat
-
-    fi
     sudo sed -i -E \
     's/^[[:space:]]*enabled[[:space:]]*=.*/enabled=0/; s/^[[:space:]]*autorefresh[[:space:]]*=.*/autorefresh=0/' \
     /etc/zypp/services.d/openSUSE.service
@@ -55,6 +49,12 @@ install_software() {
     sudo flatpak override --user --filesystem=~/Games com.usebottles.bottles
     sudo zypper rm --clean-deps ibus vim-data-common ibus-dict-emoji ibus-gtk-32bit  ibus-sunpinyin libibus-1_0-5
     sudo zypper dist-upgrade --from packman-essentials --allow-vendor-change
+
+    if [[ "${LANG:-}" == *zh_CN* ]]; then
+        sudo zypper --non-interactive in kmscon-pango
+        sudo zypper --non-interactive in --no-recommends fcitx5-rime os-update rebootmgr
+        sudo flatpak install flathub com.tencent.WeChat
+    fi
 
     if [[ "$IS_NVIDIA" -eq 1 ]]; then
         sudo zypper in openSUSE-repos-NVIDIA
