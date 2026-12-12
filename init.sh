@@ -33,7 +33,7 @@ install_software() {
     sudo rpm --import https://packages.microsoft.com/keys/microsoft.asc &&
     echo -e "[code]\nname=Visual Studio Code\nbaseurl=https://packages.microsoft.com/yumrepos/vscode\nenabled=1\nautorefresh=1\ntype=rpm-md\ngpgcheck=1\ngpgkey=https://packages.microsoft.com/keys/microsoft.asc" | sudo tee /etc/zypp/repos.d/vscode.repo > /dev/null
     sudo zypper addrepo https://download.opensuse.org/repositories/X11:common:Factory/openSUSE_Tumbleweed/X11:common:Factory.repo
-    sudo zypper addrepo --refresh --name 'Noctalia Project' https://download.opensuse.org/repositories/home:neifua:Noctalia/openSUSE_Tumbleweed/home:neifua:Noctalia.repo
+    sudo zypper addrepo https://download.opensuse.org/repositories/home:neifua:Noctalia/openSUSE_Tumbleweed/home:neifua:Noctalia.repo
     sudo zypper addrepo https://download.opensuse.org/repositories/git:contrib-fedora:-profile:factory/openSUSE_Factory/git:contrib-fedora:-profile:factory.repo
 
     sudo zypper --gpg-auto-import-keys --non-interactive in firefox git fish ghostty wl-clipboard fastfetch steam gamemode mangohud adw-gtk3-theme papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts google-noto-sans-sc-mono-fonts google-noto-serif-sc-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon glib2 glib2-devel libboost_filesystem1_92_0 qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xdg-desktop-portal-gnome xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis playerctl distribution-logos-openSUSE-icons cockpit-ws-selinux cockpit-snapshots
@@ -50,12 +50,12 @@ install_software() {
 
     if [[ "${LANG:-}" == *zh_CN* ]]; then
         sudo zypper --non-interactive in kmscon-pango
-        sudo zypper --non-interactive in --no-recommends fcitx5-rime os-update rebootmgr
+        sudo zypper --non-interactive in --no-recommends fcitx5-rime rebootmgr
         sudo flatpak install flathub com.tencent.WeChat
     fi
 
     if [[ "$IS_NVIDIA" -eq 1 ]]; then
-        sudo zypper in openSUSE-repos-NVIDIA
+        sudo zypper --non-interactive --gpg-auto-import-keys in openSUSE-repos-NVIDIA
         sudo zypper --non-interactive --gpg-auto-import-keys --auto-agree-with-licenses in nvidia-open-driver-G07-signed-kmp-meta
     fi
 }
@@ -171,7 +171,7 @@ read -p "Do you want to do basic setup?(y/N) " ans
     case "$ans" in
         y|Y)
             echo ">>> Start basic setup."
-            install_software
+            #install_software
             fix_fstab
             user_set
             sys_set
