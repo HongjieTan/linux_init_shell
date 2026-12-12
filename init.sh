@@ -36,8 +36,8 @@ install_software() {
     sudo zypper addrepo --refresh --name 'Noctalia Project' https://download.opensuse.org/repositories/home:neifua:Noctalia/openSUSE_Tumbleweed/home:neifua:Noctalia.repo
     sudo zypper addrepo https://download.opensuse.org/repositories/git:contrib-fedora:-profile:factory/openSUSE_Factory/git:contrib-fedora:-profile:factory.repo
 
-    sudo zypper --non-interactive in firefox git fish ghostty wl-clipboard fastfetch steam gamemode mangohud adw-gtk3-theme papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts google-noto-sans-sc-mono-fonts google-noto-serif-sc-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon glib2 glib2-devel libboost_filesystem1_92_0 qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xdg-desktop-portal-gnome xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis playerctl distribution-logos-openSUSE-icons cockpit-ws-selinux cockpit-snapshots
-    sudo zypper --non-interactive in --no-recommends bluez niri noctalia
+    sudo zypper --gpg-auto-import-keys --non-interactive in firefox git fish ghostty wl-clipboard fastfetch steam gamemode mangohud adw-gtk3-theme papirus-icon-theme google-noto-fonts google-noto-coloremoji-fonts google-noto-sans-cjk-fonts google-noto-sans-sc-mono-fonts google-noto-serif-sc-fonts fira-code-fonts mihomo ddcutil power-profiles-daemon glib2 glib2-devel libboost_filesystem1_92_0 qalculate-data upower oo7 seahorse eza noctalia-greeter xdg-desktop-portal-gtk xdg-desktop-portal-gnome xorg-x11-fonts-core xwayland-satellite flatpak code bibata-cursor-theme luciole clamav lynis playerctl distribution-logos-openSUSE-icons cockpit-ws-selinux cockpit-snapshots
+    sudo zypper --gpg-auto-import-keys --non-interactive in --no-recommends bluez niri noctalia
     sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
     sudo flatpak remote-modify flathub --url=https://mirrors.cernet.edu.cn/flathub
     sudo flatpak install flathub com.usebottles.bottles
@@ -56,7 +56,7 @@ install_software() {
 
     if [[ "$IS_NVIDIA" -eq 1 ]]; then
         sudo zypper in openSUSE-repos-NVIDIA
-        sudo zypper --non-interactive in nvidia-open-driver-G07-signed-kmp-meta
+        sudo zypper --non-interactive --gpg-auto-import-keys --auto-agree-with-licenses in nvidia-open-driver-G07-signed-kmp-meta
     fi
 }
 
